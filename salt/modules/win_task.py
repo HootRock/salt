@@ -13,6 +13,7 @@ import logging
 import time
 from datetime import datetime
 
+import salt.utils.files
 import salt.utils.platform
 import salt.utils.winapi
 from salt.exceptions import ArgumentValueError, CommandExecutionError
@@ -691,9 +692,10 @@ def create_task_from_xml(
         task_service.Connect()
 
         # Load xml from file, overrides xml_text
-        # Need to figure out how to load contents of xml
         if xml_path:
-            xml_text = xml_path
+            encoding = salt.utils.files.get_encoding(xml_path)
+            with salt.utils.files.fopen(xml_path, "r", encoding=encoding) as xml_file:
+                xml_text = xml_file.read()
 
         # Get the folder to list folders from
         task_folder = task_service.GetFolder(location)
